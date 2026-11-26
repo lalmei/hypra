@@ -92,6 +92,42 @@ order deeper, through cubic order. `result.polynomial` excludes the remainder;
 exact ASTs and reproducibility metadata. `sympy.sympify(result)` includes the
 remainder.
 
+## Use GiNaC directly from C++
+
+The header-only C++17 kernel expands a single canonical `pF(p-1)` around
+`eps = 0` on the branch defined by the power series in `|z| < 1`. Each
+upper pair gives the base (0 or 1) and slope. Each lower entry is the slope
+of a parameter with base 1. Slopes are exact rational numbers. The result is
+a GiNaC polynomial through the requested inclusive order, from 0 to 12.
+
+```cpp
+#include <hypra/ginac.hpp>
+#include <iostream>
+
+int main()
+{
+    GiNaC::symbol z("z"), eps("eps");
+    // 2F1(1, -eps; 1 - 2*eps; z)
+    auto p = hypra::canonical_pfq({{1, 0}, {0, -1}}, {-2}, z, eps, 2);
+    std::cout << p.coeff(eps, 2) << '\n';
+    // -2 Li_2(z) - log(1-z)^2/2
+}
+```
+
+With GiNaC, CLN and pkg-config installed, compile the example from the
+repository root or run the C++ tests with CMake.
+
+```sh
+c++ -std=c++17 -Icpp/include $(pkg-config --cflags ginac) example.cpp -o example $(pkg-config --libs ginac)
+cmake -S cpp -B /tmp/hypra-ginac-build
+cmake --build /tmp/hypra-ginac-build
+ctest --test-dir /tmp/hypra-ginac-build --output-on-failure
+```
+
+CMake consumers can add the `cpp` directory with `add_subdirectory` and
+link against `hypra::ginac`. The Python API covers additional families,
+including half-integer parameters, shifted bases and Laurent prefactors.
+
 ## HPL support
 
 ```python
