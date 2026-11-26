@@ -1,0 +1,20 @@
+cmake_minimum_required(VERSION 3.21)
+project(hypra_ginac LANGUAGES CXX)
+
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(GINAC REQUIRED IMPORTED_TARGET ginac)
+
+add_library(hypra_ginac INTERFACE)
+add_library(hypra::ginac ALIAS hypra_ginac)
+target_compile_features(hypra_ginac INTERFACE cxx_std_17)
+target_include_directories(hypra_ginac INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/include")
+target_link_libraries(hypra_ginac INTERFACE PkgConfig::GINAC)
+
+if(PROJECT_IS_TOP_LEVEL)
+    include(CTest)
+    if(BUILD_TESTING)
+        add_executable(test_canonical_pfq tests/canonical_pfq.cpp)
+        target_link_libraries(test_canonical_pfq PRIVATE hypra::ginac)
+        add_test(NAME canonical_pfq COMMAND test_canonical_pfq)
+    endif()
+endif()
