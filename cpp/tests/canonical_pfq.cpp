@@ -42,8 +42,9 @@ ex z_series(const ex& value, const symbol& z, int degree)
     return taylor(value.subs(replacements, subs_options::no_pattern), z, degree);
 }
 
-void compare(const char* name, const std::vector<std::pair<int, numeric>>& upper,
-             const std::vector<numeric>& lower, int order)
+template<class Base = int, class Slope = numeric, class LowerSlope = numeric>
+void compare(const char* name, const std::vector<std::pair<Base, Slope>>& upper,
+             const std::vector<LowerSlope>& lower, int order)
 {
     symbol z("z"), eps("eps");
     constexpr int degree = 7;
@@ -71,6 +72,47 @@ void compare(const char* name, const std::vector<std::pair<int, numeric>>& upper
     }
 }
 
+void check_symbolic_slopes()
+{
+    symbol a("a"), b("b"), c("c"), z("z"), eps("eps");
+    const ex slope = a + a * b / 2;
+    const std::vector<hypra::affine_parameter> upper{{1, slope}, {0, b}};
+    const std::vector<ex> lower{c};
+    constexpr int order = 3;
+    compare("symbolic polynomial slopes", upper, lower, order);
+
+    const ex result = hypra::canonical_pfq(upper, lower, z, eps, order);
+    if (!(result.subs(b == 0) - 1).normal().is_zero())
+        throw std::runtime_error("specializing the moving upper parameter to zero must give one");
+
+    // Setting c to the first upper slope cancels that parameter against the lower.
+    const ex binomial = result.subs(c == slope);
+    for (int k = 0; k <= order; ++k) {
+        const ex expected = pow(-b * log(1 - z), k) / factorial(k);
+        if (!(binomial.coeff(eps, k) - expected).normal().is_zero())
+            throw std::runtime_error("coincident symbolic parameters must give the binomial series");
+    }
+}
+
+void check_binomial_coefficients()
+{
+    symbol z("z"), eps("eps");
+    const numeric slope(-3, 4);
+    constexpr int order = 12;
+    const ex actual = hypra::canonical_pfq({{1, slope}}, {}, z, eps, order);
+    if (!actual.is_polynomial(eps) || actual.degree(eps) > order)
+        throw std::runtime_error("binomial result exceeds requested epsilon order");
+
+    // 1F0(1 + slope*eps;;z) = exp(-slope*eps*log(1-z)) / (1-z).
+    for (int k = 0; k <= order; ++k) {
+        const ex expected = pow(-slope * log(1 - z), k) / (factorial(k) * (1 - z));
+        if (!(actual.coeff(eps, k) - expected).normal().is_zero()) {
+            std::cerr << "binomial disagrees at epsilon^" << k << '\n';
+            throw std::runtime_error("exact binomial coefficient comparison failed");
+        }
+    }
+}
+
 template<class F>
 void expect_invalid(F test)
 {
@@ -87,19 +129,29 @@ int main()
 {
     using namespace GiNaC;
     using hypra::canonical_pfq;
-    compare("README 2F1", {{1, 0}, {0, -1}}, {-2}, 5);
+    const std::vector<std::pair<int, numeric>> upper{{1, 0}, {0, -1}};
+    const std::vector<numeric> lower{-2};
+    compare("README 2F1 with legacy numeric containers", upper, lower, 5);
     compare("all base one", {{1, 2}, {1, -1}, {1, numeric(2, 3)}}, {numeric(-1, 2), 1}, 4);
     compare("multiple zero bases", {{0, -1}, {1, 3}, {0, numeric(2, 3)}}, {1, -2}, 5);
     compare("fixed zero upper", {{0, 0}, {1, 3}}, {-1}, 5);
     compare("first moving term beyond order", {{0, 1}, {0, -1}}, {1}, 1);
     compare("geometric constant", {{1, 0}}, {}, 0);
-    compare("binomial", {{1, numeric(-3, 4)}}, {}, 12);
+    check_binomial_coefficients();
+    check_symbolic_slopes();
 
-    symbol z("z"), eps("eps");
+    symbol a("a"), z("z"), eps("eps");
     expect_invalid([&] { canonical_pfq({}, {}, z, eps, 2); });
     expect_invalid([&] { canonical_pfq({{1, 0}}, {1}, z, eps, 2); });
     expect_invalid([&] { canonical_pfq({{2, 1}}, {}, z, eps, 2); });
+    expect_invalid([&] { canonical_pfq({{numeric(1, 2), 0}}, {}, z, eps, 2); });
+    expect_invalid([&] { canonical_pfq({{0.5, 0}}, {}, z, eps, 2); });
+    expect_invalid([&] { canonical_pfq({{1, a + eps}}, {}, z, eps, 2); });
+    expect_invalid([&] { canonical_pfq({{1, 0}, {0, a}}, {a + z}, z, eps, 2); });
+    expect_invalid([&] { canonical_pfq({{1, sin(a)}}, {}, z, eps, 2); });
+    expect_invalid([&] { canonical_pfq({{1, a}, {1, 0}}, {1 / (1 + a)}, z, eps, 2); });
     expect_invalid([&] { canonical_pfq({{1, numeric(0.5)}}, {}, z, eps, 2); });
+    expect_invalid([&] { canonical_pfq({{0, 0}, {1, numeric(0.5) * a}}, {0}, z, eps, 2); });
     expect_invalid([&] { canonical_pfq({{0, 0}, {0, 0}}, {numeric(0.5)}, z, eps, 0); });
     expect_invalid([&] { canonical_pfq({{1, 0}}, {}, z, eps, -1); });
     expect_invalid([&] { canonical_pfq({{1, 0}}, {}, z, eps, 13); });
