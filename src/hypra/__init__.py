@@ -18,6 +18,7 @@ from .backend import (
     BackendUnavailableError,
 )
 from .config import BackendConfig
+from .distributions import expand_endpoint_distribution, mellin_moment
 from .errors import HypraError, IncompleteExpansionError, UnsupportedExpressionError
 from .expansion_library import ExpansionLibrary
 from .hpl.algebra import hpl_series, integrate_from_zero, primitive_hpl, shuffle_expand
@@ -67,7 +68,7 @@ from .nielsen import NielsenPolylog, hpl_to_nielsen, nielsen_to_hpl, reduce_niel
 from .polylog_reduction import reduce_polylogs
 from .polylogs import transform_polylog_arguments
 from .serialization import SerializationError, decode_expr, encode_expr
-from .symbolic import HPL, MZV, EulerSum
+from .symbolic import HPL, MZV, EndpointDelta, EulerSum, PlusDistribution
 
 __version__ = "0.3.0"
 
@@ -103,6 +104,7 @@ __all__ = [
     "BackendTimeoutError",
     "BackendUnavailableError",
     "ConstantNumericResult",
+    "EndpointDelta",
     "EulerSum",
     "ExpansionLibrary",
     "ExpansionResult",
@@ -122,6 +124,7 @@ __all__ = [
     "NativeBackend",
     "NativeConfig",
     "NielsenPolylog",
+    "PlusDistribution",
     "SerializationError",
     "UnsupportedExpressionError",
     "__version__",
@@ -137,6 +140,7 @@ __all__ = [
     "evaluate_hpl",
     "evaluate_hpl_boundary",
     "evaluate_mzv",
+    "expand_endpoint_distribution",
     "expand_epsilon",
     "expand_indices",
     "extract_hpl_logs",
@@ -162,6 +166,7 @@ __all__ = [
     "letters_to_pm",
     "lyndon_factors",
     "lyndon_reduce",
+    "mellin_moment",
     "mobius_hpl",
     "negate_hpl",
     "nielsen_to_hpl",

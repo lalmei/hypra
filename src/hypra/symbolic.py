@@ -20,6 +20,7 @@ from sympy import (
     Function,
     Integer,
     Order,
+    Symbol,
     Tuple,
     ceiling,
     factorial,
@@ -29,6 +30,39 @@ from sympy import (
 from sympy.core.function import ArgumentIndexError, PoleError
 
 from ._typing import ExactScalar, IntegerWord
+
+
+class EndpointDelta(Function):
+    """Unit point mass at the upper endpoint of the interval [0, 1]."""
+
+    nargs = 1
+
+    def __new__(cls, z: Symbol) -> Self:
+        if not isinstance(z, Symbol):
+            raise TypeError("EndpointDelta requires an endpoint variable")
+        return cast(Self, super().__new__(cls, z))
+
+    def _latex(self, printer):
+        return rf"\delta\!\left(1-{printer._print(self.args[0])}\right)"
+
+
+class PlusDistribution(Function):
+    """Endpoint plus prescription for log(1-z)**k/(1-z) on [0, 1]."""
+
+    nargs = 2
+
+    def __new__(cls, k: int | Integer, z: Symbol) -> Self:
+        if isinstance(k, bool) or not isinstance(k, (int, Integer)) or k < 0:
+            raise ValueError("PlusDistribution requires an exact nonnegative integer index")
+        if not isinstance(z, Symbol):
+            raise TypeError("PlusDistribution requires an endpoint variable")
+        return cast(Self, super().__new__(cls, Integer(k), z))
+
+    def _latex(self, printer):
+        k, z = self.args
+        base = f"1-{printer._print(z)}"
+        numerator = "1" if k == 0 else rf"\log^{{{k}}}\!\left({base}\right)"
+        return rf"\left[\frac{{{numerator}}}{{{base}}}\right]_{{+}}"
 
 
 class HPL(Function):

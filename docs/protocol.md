@@ -19,6 +19,8 @@ head encodes minus, zero and plus with integer codes -1,0,1; those codes do
 not denote ordinary signed letters. Unsupported alphabets are not silently
 reinterpreted. LaTeX output is generated from exact SymPy objects.
 
+Threshold coefficients use `EndpointDelta(z)` and `PlusDistribution(k,z)`. Symbolic integer Mellin moments use `HarmonicNumber(n)` or `HarmonicNumber(n,k)`.
+
 The optional Wolfram transport uses fresh processes, private JSON files and a
 fixed head whitelist. The bridge requests HypExp's inclusive expansion order
 after budgeting all prefactor poles. HypExp can return a normal expression

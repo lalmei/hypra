@@ -43,6 +43,16 @@ for validation. See the [exceptional-parameter rules](scope.md#preserving-except
 [fixed excess pole](endpoints.md#fixed-excess-poles).
 See the [runnable examples](api-examples.md) for these settings.
 
+## Threshold distributions and Mellin moments
+
+::: hypra.distributions.expand_endpoint_distribution
+
+::: hypra.distributions.mellin_moment
+
+::: hypra.symbolic.EndpointDelta
+
+::: hypra.symbolic.PlusDistribution
+
 ## Exact transport
 
 ::: hypra.serialization.encode_expr

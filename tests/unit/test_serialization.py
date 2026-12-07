@@ -195,3 +195,17 @@ def test_compressed_hpl_rejects_noninteger_and_excessive_word():
         HPL.from_compressed((1.0,), Z)
     with pytest.raises(ValueError):
         HPL.from_compressed((10001,), Z)
+
+
+@pytest.mark.parametrize(
+    "head,args",
+    [
+        ("PlusDistribution", [-1, Z]),
+        ("PlusDistribution", [0, 1]),
+        ("EndpointDelta", [0]),
+        ("HarmonicNumber", []),
+    ],
+)
+def test_invalid_native_heads_fail_closed(head, args):
+    with pytest.raises(SerializationError):
+        decode_expr({"head": head, "args": [encode_expr(arg) for arg in args]})

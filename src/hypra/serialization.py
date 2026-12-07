@@ -20,7 +20,7 @@ from sympy.logic.boolalg import Boolean
 
 from .hpl.notation import HPLPM, _pm_indices
 from .nielsen import NielsenPolylog
-from .symbolic import HPL, MZV, EulerSum
+from .symbolic import HPL, MZV, EndpointDelta, EulerSum, PlusDistribution
 
 
 class SerializationError(ValueError):
@@ -44,9 +44,12 @@ _CONSTANTS = {
 _CONSTANTS_BY_HEAD = {head: value for value, head in _CONSTANTS.items()}
 _FUNCTIONS = {
     NielsenPolylog: "NielsenPolylog",
+    EndpointDelta: "EndpointDelta",
+    PlusDistribution: "PlusDistribution",
     sp.Add: "Add",
     sp.Mul: "Mul",
     sp.Pow: "Pow",
+    sp.harmonic: "HarmonicNumber",
     sp.gamma: "Gamma",
     sp.log: "Log",
     sp.polylog: "PolyLog",
@@ -66,7 +69,10 @@ _FUNCTIONS = {
 _FUNCTIONS_BY_HEAD = {head: fn for fn, head in _FUNCTIONS.items()}
 _ARITY = {
     "NielsenPolylog": (3,),
+    "EndpointDelta": (1,),
+    "PlusDistribution": (2,),
     "Pow": (2,),
+    "HarmonicNumber": (1, 2),
     "Gamma": (1,),
     "Log": (1, 2),
     "PolyLog": (2,),

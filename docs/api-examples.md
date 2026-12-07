@@ -85,6 +85,33 @@ assert result.coefficient(1) == s.log(1 - 2*s.I)
 This argument lies outside the unit disk and off the real cuts. See the
 [exact domain rules](scope.md#principal-complex-arguments) for branch choices.
 
+## Threshold distributions and Mellin moments
+
+Run the first moment example with `uv run python examples/threshold_mellin.py`.
+
+```python
+import sympy as s
+from hypra import EndpointDelta, PlusDistribution, expand_endpoint_distribution, mellin_moment
+
+z, eps = s.symbols("z eps")
+d = expand_endpoint_distribution((1 + z**2)*(1-z)**(-1-2*eps), z, eps, through=1)
+assert d.coefficient(-1) == -EndpointDelta(z)
+assert s.expand(d.coefficient(0) - 2*PlusDistribution(0, z) + 1 + z) == 0
+m = mellin_moment(d, z, 1)
+assert m.polynomial == -1/eps - s.Rational(3, 2) - 7*eps/2
+N = s.Symbol("N", integer=True, positive=True)
+assert mellin_moment(PlusDistribution(0, z), z, N) == -s.harmonic(N - 1)
+```
+
+On \([0,1]\), `EndpointDelta(z)` acts on a test function by returning its
+value at one. `PlusDistribution(k, z)` integrates
+\(\log^k(1-z)[\phi(z)-\phi(1)]/(1-z)\). Ordinary terms in the same coefficient
+are densities integrated against \(\phi(z)\). This operation accepts finite
+sums of \(P(z)(1-z)^{-1+a\epsilon}\) for exact polynomials independent of
+the regulator and nonzero rational \(a\), through order 12. Use
+`expand_epsilon` for pointwise expansion. Mellin moments use
+\(\phi(z)=z^{N-1}\) for positive integers or symbols with both assumptions.
+
 ## Exact HPL objects and endpoint constants
 
 ```python title="Lossless HPL transport and exact endpoint constants"
