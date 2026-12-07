@@ -8,10 +8,18 @@
 #include <vector>
 
 namespace hypra {
+using affine_parameter = std::pair<GiNaC::numeric, GiNaC::ex>;
+
 namespace detail {
 
+inline void check_slope(const GiNaC::ex& slope, const GiNaC::symbol& z, const GiNaC::symbol& eps)
+{
+    if (!slope.info(GiNaC::info_flags::rational_polynomial) || slope.has(z) || slope.has(eps))
+        throw std::invalid_argument("slopes must be rational polynomials independent of z and epsilon");
+}
+
 // Multiply a truncated power series by (1 + slope*t), in place.
-inline void multiply_linear(std::vector<GiNaC::numeric>& series, const GiNaC::numeric& slope)
+inline void multiply_linear(std::vector<GiNaC::ex>& series, const GiNaC::ex& slope)
 {
     for (std::size_t k = series.size() - 1; k > 0; --k)
         series[k] += slope * series[k - 1];
@@ -19,8 +27,8 @@ inline void multiply_linear(std::vector<GiNaC::numeric>& series, const GiNaC::nu
 
 // Choosing distinct factors from the product over 1 <= k < n gives strict
 // descending indices. Each chosen power appends one compressed HPL index.
-inline void sum_inner_words(const GiNaC::symbol& z, const std::vector<GiNaC::numeric>& inner,
-                            int degree, GiNaC::lst& word, const GiNaC::numeric& weight,
+inline void sum_inner_words(const GiNaC::symbol& z, const std::vector<GiNaC::ex>& inner,
+                            int degree, GiNaC::lst& word, const GiNaC::ex& weight,
                             std::vector<GiNaC::ex>& coefficients)
 {
     coefficients[degree] += weight * (word.nops() ? GiNaC::H(word, z) : GiNaC::ex(1));
@@ -38,8 +46,9 @@ inline void sum_inner_words(const GiNaC::symbol& z, const std::vector<GiNaC::num
 // Return the epsilon polynomial through the inclusive degree 'through' for a
 // single pF(p-1) in |z| < 1. An upper pair is (base, slope), and each lower
 // parameter is 1 + slope*eps. Supply distinct GiNaC symbols for z and eps.
-inline GiNaC::ex canonical_pfq(const std::vector<std::pair<int, GiNaC::numeric>>& upper,
-                               const std::vector<GiNaC::numeric>& lower_slopes,
+template<class Base = GiNaC::numeric, class Slope = GiNaC::ex, class LowerSlope = GiNaC::ex>
+inline GiNaC::ex canonical_pfq(const std::vector<std::pair<Base, Slope>>& upper,
+                               const std::vector<LowerSlope>& lower_slopes,
                                const GiNaC::symbol& z, const GiNaC::symbol& eps, int through)
 {
     if (upper.empty() || upper.size() - 1 != lower_slopes.size())
@@ -50,19 +59,18 @@ inline GiNaC::ex canonical_pfq(const std::vector<std::pair<int, GiNaC::numeric>>
         throw std::invalid_argument("z and epsilon must be distinct symbols");
 
     std::size_t zeros = 0;
-    GiNaC::numeric amplitude = 1;
+    GiNaC::ex amplitude = 1;
     for (const auto& [base, slope] : upper) {
-        if ((base != 0 && base != 1) || !slope.is_rational())
-            throw std::invalid_argument("upper parameters require base 0 or 1 and rational slope");
+        if (!GiNaC::ex(base).info(GiNaC::info_flags::integer) || (base != 0 && base != 1))
+            throw std::invalid_argument("canonical upper bases must be exact integers 0 or 1");
+        detail::check_slope(slope, z, eps);
         if (base == 0) {
             ++zeros;
             amplitude *= slope;
         }
     }
-    for (const auto& slope : lower_slopes) {
-        if (!slope.is_rational())
-            throw std::invalid_argument("lower slopes must be exact rational numbers");
-    }
+    for (const auto& slope : lower_slopes)
+        detail::check_slope(slope, z, eps);
     if (amplitude.is_zero() || zeros > static_cast<std::size_t>(through))
         return 1;
     const int leading = static_cast<int>(zeros);
@@ -70,7 +78,7 @@ inline GiNaC::ex canonical_pfq(const std::vector<std::pair<int, GiNaC::numeric>>
     // In the nth hypergeometric term (n >= 1), factor out
     // amplitude * (eps/n)^leading. The remaining factor at n is outer(eps/n).
     // At each k < n there is an inner(eps/k), also including base-zero uppers.
-    std::vector<GiNaC::numeric> outer(through - leading + 1);
+    std::vector<GiNaC::ex> outer(through - leading + 1);
     outer[0] = 1;
     for (const auto& [base, slope] : upper) {
         if (base == 1)

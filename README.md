@@ -96,8 +96,10 @@ remainder.
 
 The header-only C++17 kernel expands a single canonical `pF(p-1)` around
 `eps = 0` on the branch defined by the power series in `|z| < 1`. Each
-upper pair gives the base (0 or 1) and slope. Each lower entry is the slope
-of a parameter with base 1. Slopes are exact rational numbers. The result is
+upper pair gives the base (exact integer 0 or 1) and slope. Each lower entry
+is the slope of a parameter with base 1. Slopes can be rational numbers or
+polynomials in independent GiNaC symbols with rational coefficients. Use
+`GiNaC::numeric(1, 2)` for an exact half slope. The result is
 a GiNaC polynomial through the requested inclusive order, from 0 to 12.
 
 ```cpp
@@ -114,11 +116,17 @@ int main()
 }
 ```
 
-With GiNaC, CLN and pkg-config installed, compile the example from the
-repository root or run the C++ tests with CMake.
+For example, with additional symbols `a`, `b` and `c`, the call
+`hypra::canonical_pfq({{1, a}, {0, b}}, {c}, z, eps, 3)` expands
+`2F1(1 + a*eps, b*eps; 1 + c*eps; z)`. Its coefficients can be
+specialized with GiNaC's `subs`.
+
+With GiNaC, CLN and pkg-config installed, build and run the example from
+the repository root or run the C++ tests with CMake.
 
 ```sh
-c++ -std=c++17 -Icpp/include $(pkg-config --cflags ginac) example.cpp -o example $(pkg-config --libs ginac)
+c++ -std=c++17 -Icpp/include $(pkg-config --cflags ginac) cpp/examples/canonical.cpp -o /tmp/hypra-example $(pkg-config --libs ginac)
+/tmp/hypra-example
 cmake -S cpp -B /tmp/hypra-ginac-build
 cmake --build /tmp/hypra-ginac-build
 ctest --test-dir /tmp/hypra-ginac-build --output-on-failure
