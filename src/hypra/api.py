@@ -121,7 +121,17 @@ def _checked_polynomial(
     lower_bound: int,
 ) -> s.Expr:
     if expr.has(
-        s.Float, s.nan, s.zoo, s.oo, -s.oo, s.Derivative, s.Subs, s.Integral, s.Sum, s.hyper
+        s.Float,
+        s.nan,
+        s.zoo,
+        s.oo,
+        -s.oo,
+        s.Derivative,
+        s.Subs,
+        s.Integral,
+        s.Sum,
+        s.hyper,
+        s.appellf1,
     ):
         raise IncompleteExpansionError(
             "Backend returned non-exact, unresolved, or non-finite output"

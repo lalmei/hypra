@@ -26,6 +26,7 @@ EPS, Z = sp.symbols("eps z")
         sp.Symbol("positive_z", positive=True),
         2 * EPS**-2 + sp.gamma(1 - EPS) * sp.hyper((1, -EPS), (1 - 2 * EPS,), Z),
         sp.log(Z) + sp.polylog(2, Z) + sp.zeta(3) + sp.exp(Z),
+        sp.appellf1(-EPS, EPS, 1, 1 - EPS, -1, Z, evaluate=False),
         sp.polygamma(2, Z),
         sp.zeta(2, Z),
         HPL((0, 1, -1), Z),
@@ -47,6 +48,11 @@ EPS, Z = sp.symbols("eps z")
 def test_exact_json_roundtrip(expr):
     ast = json.loads(json.dumps(encode_expr(expr)))
     assert decode_expr(ast) == expr
+
+
+def test_invalid_appell_arity_fails_closed():
+    with pytest.raises(SerializationError):
+        decode_expr({"head": "AppellF1", "args": [encode_expr(1), encode_expr(2)]})
 
 
 def test_preserves_uncancelled_hypergeometric_parameters():

@@ -208,6 +208,12 @@ def plan_expansion(
                     "Gamma base requires a positive real-part assumption or an exact nonpole value"
                 )
             return 0
+        if node.func == s.appellf1:
+            from .appell import appell_argument
+
+            appell_argument(node, epsilon)
+            # The supported Euler integral has F(r,0)=1 throughout its domain.
+            return 0
         if node.func == s.hyper:
             if len(node.ap) != len(node.bq) + 1:
                 raise UnsupportedExpressionError("Initial backend scope is pF(p-1)")

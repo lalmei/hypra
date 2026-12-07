@@ -1,5 +1,49 @@
 # API examples
 
+## Appell expansion with a double pole
+
+```python
+import sympy as s
+from hypra import expand_epsilon
+
+eps = s.Symbol("eps")
+r = s.Symbol("r", real=True)
+F = s.appellf1(-eps, eps, 1, 1-eps, -1, r)
+finite = expand_epsilon(F/eps**2, eps, through=0, assumptions=(r > 0) & (r < 1))
+assert finite.coefficient(-2) == 1
+print(finite.coefficient(-1))
+print(finite.coefficient(0))
+```
+
+For the literal printed integrand of Smirnov (A.34), \(r=T/(T+m^2)\).
+The native backend recognizes both orderings of the parameter/argument pairs.
+It uses the Gauss boundary at zero and requires \(0<r<1\) in the interior.
+The first coefficient of \(F\) is \(\log(1-r)=-H_1(r)\). The double pole
+requires two Appell coefficients beyond the leading one. The supported maximum
+Appell depth is four, after accounting for prefactor poles and the configured
+native order limit.
+
+The Euler integral gives an independent derivation. For \(\Re\epsilon<0\),
+write \(F=\int_0^1 w/(1-rt)\,dt\) and \(G=\int_0^1 w\,dt\), where
+\(w=-\epsilon t^{-1-\epsilon}(1+t)^{-\epsilon}\). Under the integral,
+\((1+r)\partial_r F-\epsilon[F+2(F-G)/r]\) has integrand
+
+\[
+-\epsilon\,\partial_t
+\frac{t^{-\epsilon}(1+t)^{1-\epsilon}}{1-rt}.
+\]
+
+The lower endpoint vanishes. The upper endpoint gives
+\(-\epsilon 2^{1-\epsilon}/(1-r)\), establishing the recurrence by
+continuation to a neighborhood of zero. For \(Y=(F,G,2^{-\epsilon})^T\),
+partial fractions give first rows \((2,-2,0)\), \((0,0,-1)\) and
+\((-1,2,-1)\) for letters \(0,1,-1\). All other rows vanish. The zero
+residue annihilates \(Y(0)\), so the apparent pole of \((F-G)/r\) is
+removable. The native Appell expansion passes this system to the same
+coefficient integrator used by the public canonical-system solver. [Euler representation, DLMF 16.15.1](https://dlmf.nist.gov/16.15.E1)
+
+Run the public comparison with `uv run python examples/dimensional_expansions.py`.
+
 ## Exact epsilon expansion
 
 ```python title="Exact expansion with an explicit real domain" linenums="1" hl_lines="6-8 11"

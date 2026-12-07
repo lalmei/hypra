@@ -51,6 +51,7 @@ _FUNCTIONS = {
     sp.log: "Log",
     sp.polylog: "PolyLog",
     sp.zeta: "Zeta",
+    sp.appellf1: "AppellF1",
     sp.exp: "Exp",
     sp.polygamma: "PolyGamma",
     sp.And: "And",
@@ -71,6 +72,7 @@ _ARITY = {
     "Log": (1, 2),
     "PolyLog": (2,),
     "Zeta": (1, 2),
+    "AppellF1": (6,),
     "Exp": (1,),
     "PolyGamma": (2,),
     "Not": (1,),
@@ -303,7 +305,7 @@ def decode_expr(payload: object) -> sp.Basic:
             # Unevaluated relations avoid dropping assumptions during transport.
             result = (
                 _FUNCTIONS_BY_HEAD[head](*args, evaluate=False)
-                if head in _RELATIONS
+                if head in _RELATIONS or head == "AppellF1"
                 else (_FUNCTIONS_BY_HEAD[head](*args))
             )
         except (TypeError, ValueError, AttributeError) as exc:
