@@ -150,7 +150,14 @@ def _expand_negative(h, eps, order, assumptions):
                     "Unrecognized HPL coordinate on the negative real axis"
                 )
     result = germ.xreplace(changes).xreplace({t: -x})
-    return reduce_known_hpl(result).xreplace({x: -h.argument})
+    result = reduce_known_hpl(result).xreplace({x: -h.argument})
+    # Evaluation of Li_n(-1) can introduce eta constants after substitution.
+    constants = {}
+    for eta in result.atoms(s.dirichlet_eta):
+        n = eta.args[0]
+        if len(eta.args) == 1 and isinstance(n, s.Integer) and n > 0:
+            constants[eta] = s.log(2) if n == 1 else (1 - s.Integer(2) ** (1 - n)) * s.zeta(n)
+    return result.xreplace(constants)
 
 
 def _expand_interior(h, eps, order, assumptions):
