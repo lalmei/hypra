@@ -12,6 +12,17 @@ using affine_parameter = std::pair<GiNaC::numeric, GiNaC::ex>;
 
 namespace detail {
 
+inline void check_expansion(std::size_t upper_count, std::size_t lower_count,
+                            const GiNaC::symbol& z, const GiNaC::symbol& eps, int through)
+{
+    if (upper_count == 0 || upper_count - 1 != lower_count)
+        throw std::invalid_argument("expected p upper and p-1 lower parameters");
+    if (through < 0 || through > 12)
+        throw std::invalid_argument("inclusive epsilon degree must be between 0 and 12");
+    if (z.is_equal(eps))
+        throw std::invalid_argument("z and epsilon must be distinct symbols");
+}
+
 inline void check_slope(const GiNaC::ex& slope, const GiNaC::symbol& z, const GiNaC::symbol& eps)
 {
     if (!slope.info(GiNaC::info_flags::rational_polynomial) || slope.has(z) || slope.has(eps))
@@ -51,12 +62,7 @@ inline GiNaC::ex canonical_pfq(const std::vector<std::pair<Base, Slope>>& upper,
                                const std::vector<LowerSlope>& lower_slopes,
                                const GiNaC::symbol& z, const GiNaC::symbol& eps, int through)
 {
-    if (upper.empty() || upper.size() - 1 != lower_slopes.size())
-        throw std::invalid_argument("expected p upper and p-1 lower parameters");
-    if (through < 0 || through > 12)
-        throw std::invalid_argument("inclusive epsilon degree must be between 0 and 12");
-    if (z.is_equal(eps))
-        throw std::invalid_argument("z and epsilon must be distinct symbols");
+    detail::check_expansion(upper.size(), lower_slopes.size(), z, eps, through);
 
     std::size_t zeros = 0;
     GiNaC::ex amplitude = 1;

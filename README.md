@@ -133,8 +133,30 @@ ctest --test-dir /tmp/hypra-ginac-build --output-on-failure
 ```
 
 CMake consumers can add the `cpp` directory with `add_subdirectory` and
-link against `hypra::ginac`. The Python API covers additional families,
-including half-integer parameters, shifted bases and Laurent prefactors.
+link against `hypra::ginac`.
+
+For integer shifts, include `<hypra/shifted_pfq.hpp>` and pass
+`{base, slope}` pairs for **both** upper and lower parameters.
+`hypra::shifted_pfq` supports nonnegative upper bases when every lower
+base is 1. It also supports `2F1(1, m+s*eps; m+1+s*eps; z)` for positive
+integers `m`. The shift budget is 24 total upper increments above base 1,
+or `m <= 24` for the Gauss formula. Setting `m=1` and `s=-1` gives the
+following expansion.
+
+```cpp
+auto fb = hypra::shifted_pfq({{1, 0}, {1, -1}}, {{2, -1}}, z, eps, 2);
+// fb.coeff(eps, 0) = -log(1-z)/z
+// fb.coeff(eps, 1) = (Li_2(z) + log(1-z))/z
+```
+
+The divisions by powers of `z` in that Gauss family have a removable
+singularity at the origin. Its value there is exactly 1 for all `eps`.
+For numerical values close to zero, sum the defining series with terms
+`z^n * (m+s*eps)/(n+m+s*eps)`. Direct floating-point evaluation of the
+polylogarithm formula can lose many digits when it subtracts the first
+`m-1` powers of `z`.
+The Python API also covers half-integer families, general integer shifts
+and Laurent prefactors.
 
 ## HPL support
 

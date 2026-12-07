@@ -1,4 +1,5 @@
 #include <hypra/ginac.hpp>
+#include <hypra/shifted_pfq.hpp>
 
 #include <iostream>
 
@@ -42,23 +43,23 @@ ex z_series(const ex& value, const symbol& z, int degree)
     return taylor(value.subs(replacements, subs_options::no_pattern), z, degree);
 }
 
-template<class Base = int, class Slope = numeric, class LowerSlope = numeric>
-void compare(const char* name, const std::vector<std::pair<Base, Slope>>& upper,
-             const std::vector<LowerSlope>& lower, int order)
+using parameters = std::vector<hypra::affine_parameter>;
+
+void check_pochhammer_series(const char* name, const ex& result, const parameters& upper,
+                             const parameters& lower, const symbol& z, const symbol& eps, int order)
 {
-    symbol z("z"), eps("eps");
     constexpr int degree = 7;
-    const ex actual = hypra::canonical_pfq(upper, lower, z, eps, order).expand();
+    const ex actual = result.expand();
     if (!actual.is_polynomial(eps) || actual.degree(eps) > order)
         throw std::runtime_error("result exceeds requested epsilon order");
 
-    // Reference from the defining hypergeometric series, term by term.
+    // The n=0 term also checks that an apparent pole at z=0 is removable.
     ex expected = 1, term = 1;
     for (int n = 1; n <= degree; ++n) {
         for (const auto& [base, slope] : upper)
             term *= n - 1 + base + slope * eps;
-        for (const auto& slope : lower)
-            term /= n + slope * eps;
+        for (const auto& [base, slope] : lower)
+            term /= n - 1 + base + slope * eps;
         term = taylor(term / n, eps, order);
         expected += term * pow(z, n);
     }
@@ -69,6 +70,56 @@ void compare(const char* name, const std::vector<std::pair<Base, Slope>>& upper,
             std::cerr << name << " disagrees at epsilon^" << k << " by " << error << '\n';
             throw std::runtime_error("exact coefficient comparison failed");
         }
+    }
+}
+
+template<class Base = int, class Slope = numeric, class LowerSlope = numeric>
+void compare(const char* name, const std::vector<std::pair<Base, Slope>>& upper,
+             const std::vector<LowerSlope>& lower, int order)
+{
+    symbol z("z"), eps("eps");
+    parameters lower_parameters;
+    for (const auto& slope : lower)
+        lower_parameters.emplace_back(1, slope);
+    const ex result = hypra::canonical_pfq(upper, lower, z, eps, order);
+    check_pochhammer_series(name, result, parameters(upper.begin(), upper.end()), lower_parameters,
+                            z, eps, order);
+}
+
+void check_shifted_families()
+{
+    using hypra::shifted_pfq;
+    symbol a("a"), b("b"), z("z"), eps("eps");
+    auto check = [&](const char* name, const parameters& upper, const parameters& lower, int order) {
+        const ex result = shifted_pfq(upper, lower, z, eps, order);
+        check_pochhammer_series(name, result, upper, lower, z, eps, order);
+        return result;
+    };
+    const ex canonical = check("canonical parameters via shifted API", {{1, 0}, {0, -1}},
+                               {{1, -2}}, 3);
+    const ex original = hypra::canonical_pfq({{1, 0}, {0, -1}}, {-2}, z, eps, 3);
+    if (!(canonical - original).normal().is_zero())
+        throw std::runtime_error("canonical and shifted entry points disagree");
+
+    check("two shifted upper parameters", {{2, a}, {0, b}, {3, numeric(1, 2)}},
+          {{1, 1}, {1, -1}}, 3);
+    check("fixed zero with a shifted upper", {{3, a}, {0, 0}}, {{1, 0}}, 3);
+    check("order-zero binomial at the shift limit", {{25, 2}}, {}, 0);
+    check("zero-slope Gauss at the shift limit", {{1, 0}, {24, 0}}, {{25, 0}}, 2);
+
+    const ex slope = pow(a + 1, 2);
+    const parameters gauss_lower{{4, slope.expand()}};
+    const ex gauss = check("symbolic shifted Gauss", {{3, slope}, {1, 0}}, gauss_lower, 3);
+    const ex permuted = shifted_pfq({{1, 0}, {3, slope}}, gauss_lower, z, eps, 3);
+    if (!(gauss - permuted).normal().is_zero())
+        throw std::runtime_error("permuting Gauss upper parameters changed the result");
+
+    // For 2F1(1,1-eps;2-eps;z) the defining nth coefficient is (1-eps)/(n+1-eps).
+    const ex benchmark = check("NNLO shifted Gauss", {{1, 0}, {1, -1}}, {{2, -1}}, 2);
+    const std::vector<ex> expected{-log(1 - z), Li(2, z) + log(1 - z), Li(3, z) - Li(2, z)};
+    for (int k = 0; k <= 2; ++k) {
+        if (!(z * benchmark.coeff(eps, k) - expected[k]).normal().is_zero())
+            throw std::runtime_error("NNLO shifted Gauss coefficient disagrees");
     }
 }
 
@@ -123,6 +174,21 @@ void expect_invalid(F test)
     }
     throw std::runtime_error("expected invalid_argument");
 }
+
+void check_shifted_rejections()
+{
+    using hypra::shifted_pfq;
+    symbol a("a"), z("z"), eps("eps");
+    expect_invalid([&] { shifted_pfq({{1, 0}, {3, a}}, {{4, a + 1}}, z, eps, 2); });
+    expect_invalid([&] { shifted_pfq({{3, a}, {1, 1}}, {{4, a}}, z, eps, 2); });
+    expect_invalid([&] { shifted_pfq({{1, 0}, {3, a}}, {{5, a}}, z, eps, 2); });
+    expect_invalid([&] { shifted_pfq({{numeric(3, 2), 1}}, {}, z, eps, 2); });
+    expect_invalid([&] { shifted_pfq({{1, 0}, {2, 1}}, {{numeric(3, 2), 1}}, z, eps, 2); });
+    expect_invalid([&] { shifted_pfq({{1, 0}, {2, eps}}, {{3, eps}}, z, eps, 2); });
+    expect_invalid([&] { shifted_pfq({{-1, a}}, {}, z, eps, 2); });
+    expect_invalid([&] { shifted_pfq({{13, 0}, {14, 0}}, {{1, 1}}, z, eps, 2); });
+    expect_invalid([&] { shifted_pfq({{1, 0}, {25, a}}, {{26, a}}, z, eps, 2); });
+}
 } // namespace
 
 int main()
@@ -139,6 +205,8 @@ int main()
     compare("geometric constant", {{1, 0}}, {}, 0);
     check_binomial_coefficients();
     check_symbolic_slopes();
+    check_shifted_families();
+    check_shifted_rejections();
 
     symbol a("a"), z("z"), eps("eps");
     expect_invalid([&] { canonical_pfq({}, {}, z, eps, 2); });
