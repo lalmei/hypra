@@ -4,19 +4,23 @@
 [![Python quality](https://github.com/lalmei/hypra/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/lalmei/hypra/actions/workflows/quality.yml)
 [![Code coverage](https://img.shields.io/endpoint?url=https://lalmei.github.io/hypra/coverage-badge.json)](https://lalmei.github.io/hypra/coverage/)
 
-**Native Python/SymPy hypergeometric epsilon expansions, inspired by HypExp 2.**
-
-Native HPL functionality is also informed by HPL 2.0.
-No Mathematica installation is required. Hypra is a native research implementation
-with explicit domain and resource limits. It computes exact symbolic coefficients
-using recurrence relations and preserves exact HPL expressions and primitive constants.
-Unsupported cases fail explicitly; there is no silent external fallback.
+Hypra began as a project to bring HypExp 2’s hypergeometric epsilon expansions
+to SymPy. It now also computes with harmonic polylogarithms (HPLs), expands
+threshold distributions, evaluates Mellin moments, and solves canonical
+differential equations for master integrals. The native Python backend uses
+exact arithmetic and runs without Mathematica.
 
 ## What works now
 
-The implementation now has general-purpose native components, rather than a
-list of hard-coded low-order answers:
-
+- At the Gauss boundary `z = -1`, `expand_epsilon` reduces positive-integer
+  Dirichlet eta constants to exact logarithms or zeta values.
+- `expand_endpoint_distribution` expands polynomial-weighted threshold
+  singularities on `[0, 1]`. `mellin_moment` computes their exact moments
+  for positive integer indices, including symbolic indices.
+- `solve_canonical_system` integrates rational matrix residues over the HPL
+  alphabet `{0, 1, -1}` from a Laurent boundary vector.
+- `expand_epsilon` uses that same solver for the Smirnov Appell F1 family,
+  accounting for prefactor poles through internal order four.
 - Integer-base `pF(p-1)` with exact rational or guarded symbolic polynomial slopes: strict nested sums,
   contiguous parameter shifts, and finite-prefix/tail reindexing for moving
   negative upper bases. Moving singular lower parameters retain their poles.
