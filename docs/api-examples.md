@@ -32,6 +32,25 @@ result = expand_epsilon(s.hyper([1, eps], [1 + eps], argument), eps, through=1)
 assert s.simplify(result.coefficient(1) + s.log(s.Rational(3, 2))) == 0
 ```
 
+## Gauss boundary at minus one
+
+```python
+import sympy as s
+from hypra import HPL, decode_expr, encode_expr, expand_epsilon
+
+eps = s.Symbol("eps")
+G = s.hyper([-eps, eps], [1 - eps], -1)
+g = expand_epsilon(G, eps, through=3)
+assert decode_expr(encode_expr(g.polynomial)) == g.polynomial
+half = HPL((0, 1, 1), s.S.Half)
+value = s.zeta(3) / 8 - s.log(2)**3 / 6
+assert g.coefficient(3).subs(half, value) == 5 * s.zeta(3) / 8
+```
+
+At this boundary the first three coefficients are 1, 0 and
+\(\pi^2/12\). Hypra expresses positive-integer Dirichlet eta constants
+using \(\eta(1)=\log 2\) and \(\eta(n)=(1-2^{1-n})\zeta(n)\) for \(n>1\).
+
 ## Hypergeometric unit endpoints
 
 ```python
