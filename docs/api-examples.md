@@ -86,6 +86,31 @@ specifying the path used to extract the Laurent coefficients. See the
 [endpoint conditions](endpoints.md) for convergence criteria and resource
 limits.
 
+## A canonical system with noncommuting residues
+
+```python
+import sympy as s
+from hypra import HPL, solve_canonical_system
+
+z, eps = s.symbols("z eps")
+residues = {0: s.Matrix([[0, 1], [0, 0]]), 1: s.Matrix([[0, 0], [1, 0]])}
+u, v = solve_canonical_system(residues, [1, 0], z, eps, through=3)
+print(u.polynomial, v.polynomial)
+assert v.coefficient(3) == HPL((1, 0, 1), z)
+```
+
+Supply constant rational square matrices acting on the left of a column
+vector. The kernels for \(0,1,-1\) are \(1/z,1/(1-z),1/(1+z)\) on
+\(0<z<1\). Each integration prepends the kernel letter. The boundary
+specifies the constant term in powers of \(z\) and \(\log z\) as
+\(z\to0^+\). Thus a pole boundary \(1/\epsilon\) with scalar residue
+\(A_0=1\) gives \(z^\epsilon/\epsilon\), including divergent logarithms.
+An exact Laurent polynomial specifies zero for every omitted power. Supply
+a SymPy order remainder or an `ExpansionResult` to mark the first unknown
+power explicitly. Each returned component certifies the requested order.
+The solver allows 24 integration steps from the lowest contributing power and
+16,384 distinct HPL words per coefficient.
+
 ## Exact expansion at a complex point
 
 ```python

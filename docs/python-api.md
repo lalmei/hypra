@@ -51,6 +51,10 @@ See the [runnable examples](api-examples.md) for these settings.
 
 ::: hypra.serialization.SerializationError
 
+## Canonical systems
+
+::: hypra.canonical_system.solve_canonical_system
+
 ## Expansion errors
 
 ::: hypra.errors.HypraError

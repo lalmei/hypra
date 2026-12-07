@@ -17,6 +17,7 @@ from .backend import (
     BackendTimeoutError,
     BackendUnavailableError,
 )
+from .canonical_system import solve_canonical_system
 from .config import BackendConfig
 from .errors import HypraError, IncompleteExpansionError, UnsupportedExpressionError
 from .expansion_library import ExpansionLibrary
@@ -176,6 +177,7 @@ __all__ = [
     "reflect_hpl",
     "shuffle_expand",
     "shuffle_regularized_hpl_at_one",
+    "solve_canonical_system",
     "square_hpl",
     "stuffle_expand_constants",
     "transform_hpl_arguments",
