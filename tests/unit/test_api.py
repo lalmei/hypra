@@ -117,7 +117,9 @@ def test_incomplete_response_rejected():
         expand_epsilon(P, E, backend=FakeBackend(1, achieved_through=2))
 
 
-@pytest.mark.parametrize("out", [P, E**4, 1 / E, s.exp(E), s.log(E), s.Symbol("alien")])
+@pytest.mark.parametrize(
+    "out", [P, s.appellf1(1, 2, 3, 4, -1, W), E**4, 1 / E, s.exp(E), s.log(E), s.Symbol("alien")]
+)
 def test_invalid_output_rejected(out):
     with pytest.raises(IncompleteExpansionError):
         expand_epsilon(P, E, backend=FakeBackend(out))

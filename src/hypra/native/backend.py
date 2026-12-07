@@ -242,7 +242,12 @@ class NativeBackend:
                 result = s.expand(result)
             return result
 
-        replacements = {h: checked_atom(h) for h in expr.atoms(s.hyper)}
+        from .appell import expand_appell
+
+        replacements: dict[s.Basic, s.Basic] = {h: checked_atom(h) for h in expr.atoms(s.hyper)}
+        replacements.update(
+            {h: expand_appell(h, eps, order, assumptions) for h in expr.atoms(s.appellf1)}
+        )
         expanded = expr.xreplace(replacements)
         try:
             if request["through"] < plan.valuation_lower_bound:
@@ -255,7 +260,7 @@ class NativeBackend:
             raise IncompleteExpansionError(
                 "SymPy could not complete the final Laurent expansion"
             ) from exc
-        if polynomial.has(s.hyper, s.Derivative, s.Subs, s.nan, s.zoo, s.oo, -s.oo):
+        if polynomial.has(s.hyper, s.appellf1, s.Derivative, s.Subs, s.nan, s.zoo, s.oo, -s.oo):
             raise IncompleteExpansionError(
                 "Native expansion contains unresolved or singular coefficients"
             )

@@ -35,3 +35,5 @@ atoms can be sent back through the bridge and evaluated numerically in Python.
 The bridge maps `NielsenPolylog(n, p, z)` to Wolfram's three-argument
 `PolyLog[n, p, z]`. A two-argument `PolyLog[s, z]` represents the classical
 polylogarithm. Both forms can occur in the same expression.
+
+The Python AST represents the six scalar Appell arguments as `AppellF1(a,b1,b2,c,x,y)`.
