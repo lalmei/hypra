@@ -75,7 +75,7 @@ from .polylogs import transform_polylog_arguments
 from .serialization import SerializationError, decode_expr, encode_expr
 from .symbolic import HPL, MZV, EndpointDelta, EulerSum, PlusDistribution
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 
 
 def hypergeometric(
