@@ -94,3 +94,31 @@ class Commands:
                 )
         except _ERRORS as exc:
             _error(exc)
+
+    def double_box(
+        self,
+        master: Annotated[int, typer.Argument(help="Master number from 1 through 8.")],
+        x: Annotated[str, typer.Option(help="Positive t/s as an integer or fraction.")] = "1/2",
+        scale: Annotated[str, typer.Option(help="Positive -s as an integer or fraction.")] = "1",
+        through: Annotated[int, typer.Option(help="Highest inclusive Laurent power.")] = 0,
+    ) -> None:
+        """Print exact JSON for an unnormalized Euclidean double-box integral."""
+        import re
+
+        import sympy as s
+
+        from ..double_box import double_box_integral
+
+        def rational(value):
+            if not re.fullmatch(r"[1-9][0-9]*(?:/[1-9][0-9]*)?", value):
+                raise ValueError("Expected a positive integer or fraction such as 2/5")
+            numerator, _, denominator = value.partition("/")
+            return s.Rational(int(numerator), int(denominator or 1))
+
+        try:
+            result = double_box_integral(
+                master, rational(x), s.Symbol("eps"), through=through, scale=rational(scale)
+            )
+            print(json.dumps(result.to_dict(), indent=2))
+        except _ERRORS as exc:
+            _error(exc)
