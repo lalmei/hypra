@@ -9,6 +9,8 @@ complete public API coverage or full upstream parity.
 
 | Module | Implemented mathematical work | Important restrictions |
 | --- | --- | --- |
+| [Coincident K and S](double-box.md) | Exact HPL resummation, terminating sums, Laurent jets and numerical tails | Shared argument, two outer pairs, rational affine parameters for jets. Integer bases 0–4 for HPLs |
+| [Double box](double-box.md) | Eight canonical and dimensionful massless planar masters | Positive real ratio, canonical weight at most eight. Finite-regulator method has separate bounds |
 | `native/nested_sums.py` | Strict harmonic-sum product algebra, formal exponential, canonical integer hypergeometric coefficients to HPLs | Canonical upper bases 0/1 and lower base 1; exact rational or guarded polynomial symbolic slopes |
 | `native/integer.py` | Integer-base `pF(p-1)` reduction, upper raising/lower shifting, finite-prefix/tail reindexing | Fixed singular lower parameters rejected; moving lower poles require extra orders; high offsets can be expensive |
 | `native/colored_sums.py` | Signed strict sums, colored stuffle products, even-index projection, canonical matched-half coefficients | Equal half-upper/lower counts; alphabet signs ±1; guarded exact slopes; HPL argument `sqrt(z)` |
