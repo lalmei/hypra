@@ -22,6 +22,7 @@ class CliApplication:
         )
         commands = Commands(get_backend_info, expand)
         self.app.command("backend-info")(commands.backend_info)
+        self.app.command("double-box")(commands.double_box)
         self.app.command("expand")(commands.expand)
 
     def run(self, argv: Sequence[str] | None = None) -> int:

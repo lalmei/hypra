@@ -20,6 +20,8 @@ from .backend import (
 from .canonical_system import solve_canonical_system
 from .config import BackendConfig
 from .distributions import expand_endpoint_distribution, mellin_moment
+from .double_box import double_box_integral
+from .double_box_numeric import evaluate_double_box
 from .errors import HypraError, IncompleteExpansionError, UnsupportedExpressionError
 from .expansion_library import ExpansionLibrary
 from .hpl.algebra import hpl_series, integrate_from_zero, primitive_hpl, shuffle_expand
@@ -65,6 +67,8 @@ from .hpl.taylor import hpl_taylor
 from .hpl.transforms import negate_hpl, reflect_hpl
 from .hypexp_integrals import beta_log_moment, hypergeometric_log_moment
 from .native import NativeBackend, NativeConfig
+from .native.nested import kampe_de_feriet, srivastava
+from .native.nested_hpl import expand_nested_hpl
 from .nielsen import NielsenPolylog, hpl_to_nielsen, nielsen_to_hpl, reduce_nielsen
 from .polylog_reduction import reduce_polylogs
 from .polylogs import transform_polylog_arguments
@@ -136,7 +140,9 @@ __all__ = [
     "compress_indices",
     "continue_hpl",
     "decode_expr",
+    "double_box_integral",
     "encode_expr",
+    "evaluate_double_box",
     "evaluate_euler_sum",
     "evaluate_hpl",
     "evaluate_hpl_boundary",
@@ -144,6 +150,7 @@ __all__ = [
     "expand_endpoint_distribution",
     "expand_epsilon",
     "expand_indices",
+    "expand_nested_hpl",
     "extract_hpl_logs",
     "fractional_hpl",
     "hpl_alternating_at_one",
@@ -164,6 +171,7 @@ __all__ = [
     "hypergeometric_log_moment",
     "integrate_from_zero",
     "invert_hpl",
+    "kampe_de_feriet",
     "letters_to_pm",
     "lyndon_factors",
     "lyndon_reduce",
@@ -184,6 +192,7 @@ __all__ = [
     "shuffle_regularized_hpl_at_one",
     "solve_canonical_system",
     "square_hpl",
+    "srivastava",
     "stuffle_expand_constants",
     "transform_hpl_arguments",
     "transform_polylog_arguments",
