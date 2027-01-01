@@ -1,0 +1,365 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,microtype}
+\usepackage[letterpaper,margin=0.9in,headheight=15pt]{geometry}
+\usepackage{xcolor,fancyhdr,hyperref}
+\definecolor{ink}{HTML}{173655}
+\definecolor{accent}{HTML}{006C67}
+\hypersetup{colorlinks,linkcolor=accent,urlcolor=accent,pdftitle={The massless planar double box in Hypra}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{ink}HYPRA \quad / \quad Computational physics}
+\fancyhead[R]{\sffamily\small\color{accent}Massless planar ladder}
+\fancyfoot[L]{\small\sffamily Exact Laurent coefficients \enspace$\cdot$\enspace Euclidean region}
+\fancyfoot[R]{\sffamily\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{7pt}\setlength{\belowdisplayskip}{7pt}
+\newcommand{\e}{\varepsilon}
+\newcommand{\K}{\mathcal K}\newcommand{\Sr}{\mathcal S}
+\newcommand{\hd}[1]{\par\medskip{\color{ink}\sffamily\bfseries\large #1}\par}
+\newcommand{\titleline}[2]{{\sffamily\color{accent}\bfseries #1}\par
+{\sffamily\color{ink}\LARGE\bfseries #2}\par\medskip}
+\newcommand{\refar}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\begin{document}
+\titleline{01 \quad CONVENTIONS AND COVERAGE}{The massless planar double box in Hypra}
+There are two ways to obtain the eight normalized masters.
+A canonical differential equation produces exact harmonic polylogarithms
+(HPLs) through weight eight. A second calculation sums the closed form
+at finite regulator. The two routes share the integral convention but
+determine the top-sector integration constants independently.
+
+\hd{Which integral is being computed?}
+Take four incoming massless momenta with zero sum, $p_{ij\ldots}=p_i+p_j+\cdots$,
+$s=p_{12}^2<0$, $t=p_{23}^2<0$, $S=-s$ and $x=t/s>0$. With $d=4-2\e$,
+use the measure and the nine slots of Bargie\l a [1],
+\[
+ I_{\boldsymbol n}=\int\prod_{j=1}^{2}
+ \frac{e^{\gamma_E\e}\,d^d k_j}{i\pi^{d/2}}
+ \prod_{i=1}^{9}(-q_i^2)^{-n_i},
+ \qquad
+ \begin{aligned}
+ q_{1:4}&=k_1+(0,p_1,p_{12},p_{123}),\\
+ q_{5:8}&=k_2+(0,p_1,p_{12},p_{123}),\\
+ q_9&=k_1-k_2 .
+ \end{aligned}
+\]
+Tuple addition means adding the loop momentum to each entry. Slots 4
+and 6 are irreducible scalar products. All kinematic powers use real logarithms of
+positive arguments. Set $f_i=\e^{p_i} S^{q_i'+2\e} r_i(x) I_{\boldsymbol n_i}$
+with $q_i'=\sum_j n_{ij}-4$. The last column gives the inclusive maximum
+power returned for the propagator integral. Every row reaches the finite term.
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{clccclc}
+\toprule
+$i$ & $\boldsymbol n_i$ & $p_i$ & $q_i'$ & $r_i$ & Direct route [1] & Max.\ power\\
+\midrule
+1 & $0,2,0,0,0,0,0,1,2$ &2&1&$x$& (10), power and Gamma &6\\
+2 & $0,0,2,0,1,0,0,0,2$ &2&1&$1$& (10), Gamma &6\\
+3 & $0,1,0,0,1,0,1,0,2$ &3&1&$1$& (10), Gamma &5\\
+4 & $2,0,1,0,2,0,1,0,0$ &2&2&$-1$& (10), Gamma &6\\
+5 & $1,1,1,0,0,0,0,1,2$ &3&2&$-x$& (10), two Gauss functions &5\\
+6 & $0,1,1,0,1,0,0,1,1$ &4&1&$1+x$& (10), Gauss and cotangent &4\\
+7 & $1,1,1,0,1,0,1,1,1$ &4&3&$x$& (6), (18), five $\K$ and one $\Sr$ &4\\
+8 & $1,1,1,0,1,-1,1,1,1$ &4&2&$-1$& (9), differentiated row 7 &4\\
+\bottomrule
+\end{tabular}
+\end{center}
+For example, $f_7=-\e^4(-s)^{2+2\e}t I_{\boldsymbol n_7}$ is positive at
+leading order. Inverting it requires four extra orders. For any row the
+coefficient of $\e^k$ is
+\[
+ [I_{\boldsymbol n_i}]_k =
+ \frac{1}{S^{q_i'}r_i}
+ \sum_{j=0}^{k+p_i}\frac{(-2\log S)^j}{j!}\,[f_i]_{k+p_i-j}.
+\]
+The Laurent planner treats $p_i$ as a bound. In row 6 two leading orders
+vanish. Dropping suppressed factors before multiplication would lose finite
+terms, as illustrated by $(4-d)\Gamma(\e)=2+O(\e)$. Xu [5] motivates this check.
+
+\newpage
+\titleline{02 \quad NESTED SUMS}{From Pochhammer products to a recurrence}
+For each block $j$ define
+$A_j(n)=\prod_i(a_{ji})_n/(d_{ji})_n$,
+where $(a)_n=\prod_{k=0}^{n-1}(a+k)$.
+The outer block has two pairs. Append $1$ to each inner lower list to include
+its factorial. Equations (14) and (16) of [1] then read
+\[
+ \K(z)=\sum_{n\ge0} z^n A_0(n)\sum_{r=0}^n A_1(r),\qquad
+ \Sr(z)=\sum_{n\ge0} z^n A_0(n)\sum_{r=0}^n A_1(r)\sum_{m=0}^r A_2(m).
+\]
+The weak inequalities matter. At equality the inner sum contributes its new
+last term. Let $T_j(n)$ be the product through $A_j(n)$ times all remaining
+nested sums with upper limit $n$. Put $T_D=0$ for $D=2$ or $3$ blocks.
+Then $T_j(0)=1$ for $j<D$ and
+\[
+ R_j(n)=\prod_{\ell=0}^{j}\prod_i\frac{n+a_{\ell i}}{n+d_{\ell i}},
+ \qquad T_j(n+1)=R_j(n)T_j(n)+T_{j+1}(n+1).
+\]
+Updating from the innermost block out gives $[z^n]F=T_0(n)$ in linear
+work in the number of terms at fixed regulator order. For $\K$, clearing
+the two outer denominators and summing gives the Gauss operator
+$\prod_i(\theta+d_{0i}-1)-z\prod_i(\theta+a_{0i})$, $\theta=z\partial_z$.
+Its source has coefficients
+$\prod_i(n+d_{0i}-1)A_0(n)A_1(n)$, proving (15) without dividing
+by a potentially zero constant.
+
+\hd{A telescoping check}
+For the triple sum in (18), the innermost ratio simplifies to
+$(1+\e)(1+2\e)/[(m+1+\e)(m+1+2\e)]$. Multiplying the first two
+blocks cancels the factors $(2)_n$ and $(2+\e)_n$ and leaves
+$(2+2\e)^2/(n+2+2\e)^2$. Thus, with $S_{-1}=0$,
+\[
+ (n+2+2\e)^2 S_n=(n+1)(n+1+\e)S_{n-1}
+ +4(1+\e)^3(1+2\e)\sum_{m=0}^n\frac{1}{(m+1+\e)(m+1+2\e)} .
+\]
+This recovers (17). Tests also differentiate this recurrence in $\e$.
+For an outer parameter $a$, $\theta F=a(F(a+1)-F(a))$ follows termwise
+from the rising factorial. This identity supplies the derivatives for $f_8$.
+
+\hd{Poles, termination and numerical stopping}
+A fixed upper $-k$ stops its block after $k$. An inner partial sum then
+freezes. A fixed lower zero reached before termination is rejected.
+A moving lower $-k+t\e$ produces one possible pole at step $n=k$.
+Factor out $\e$ at that step, align all state powers and include every such
+hit in the planner together with the external prefactor. A moving upper
+zero cannot justify termination.
+
+For $|z|<1$ polynomial or logarithmic growth is harmless. After the last
+pole, bound each paired jet in coefficient $\ell^1$ norm by
+$\max(1,(n+a+|b|)/(n+d-|t|))$ for bases $a,d$, slopes $b,t$,
+$n+a\ge0$ and $n+d>|t|$. The bound holds at all later steps. If $\rho$
+is their product times $|z|$ and $\rho<1$, the state majorant has entries
+$\rho$ on and above the diagonal. Its geometric sum bounds the omitted tail
+by $|z|^n\sum_j\rho\|T_j(n)\|_1/(1-\rho)^{j+1}$. Roundoff is checked
+separately by repeating at higher precision. Failure to converge raises an error.
+
+\newpage
+\titleline{03 \quad EXACT RESUMMATION}{How an infinite nested sum becomes HPLs}
+The numerical recurrence alone would only give coefficients at a point.
+To keep $z$ symbolic we isolate $n=0$ and index the remaining terms by
+$m=n-1$. Write $a+b\e$ and $d+t\e$ for a paired upper and lower parameter.
+When the bases are nonnegative integers,
+\[
+ W_j(m)=\prod_{\ell\le j,i}\frac{(1+a_{\ell i})_m}{(1+d_{\ell i})_m},
+ \qquad \frac{(1+a)_m}{m!}=\prod_{k=1}^{a}\frac{m+k}{k}.
+\]
+Thus $W_j$ is rational in $m$ and $W_j(0)=1$, even with zero bases.
+Define $U_j(m)=P T_j(m+1)/W_j(m)$, and let $U_j(z)$ denote its
+generating function. The common prefactor $P$ includes powers of $\e$
+needed to clear poles. All moving lower poles in this subset occur on
+the first step.
+
+\hd{Removing the leading recurrence}
+Let $r_{jh}(m)$ denote the coefficient of $\e^h$ in
+$R_j(m+1,\e)/R_j(m+1,0)$. The constant coefficient is one.
+Since $W_j(m+1)/W_j(m)=R_j(m+1,0)$, summing the recurrence yields
+\[
+ (1-z)U_j(z)= P R_j(0,\e)
+  +\frac{W_{j+1}(\theta)}{W_j(\theta)}U_{j+1}(z)
+  +z\sum_{h\ge1}\e^h r_{jh}(\theta)U_j(z).
+\]
+Omit the middle term at the deepest level. The first step supplies the
+constant $P R_j(0,\e)$, and the new inner term is present even at $m=0$.
+Solve from inside out and in increasing order in $\e$. The answer before
+removing the common pole shift is $P+zW_0(\theta)U_0(z)$.
+
+Every multiplier is a polynomial plus partial fractions in $m+k$, $k>0$.
+Multiplication by $m$ becomes $\theta$. Division by $m+k$ acts as
+\[
+ (\theta+k)^{-1}g(z)=z^{-k}\int_0^z t^{k-1}g(t)\,dt.
+\]
+The regular origin fixes the homogeneous term. Hypra's existing rational
+HPL integrator proves the finite lower limit and reduces the primitive.
+This proves the resummation coefficient by coefficient on $0<z<1$.
+No polynomial in $z$ is substituted for the infinite function.
+
+\hd{A worked check and the resource contract}
+The first $\K$ in (18) has blocks $(1,1+\e\,;\,2+2\e,1-\e)$ and
+$(1+2\e,-\e\,;\,1+\e)$ before adding the inner factorial. At zero
+regulator the inner sum is one and the outer coefficient is $1/(n+1)$.
+The first terms computed by \code{expand_nested_hpl} are
+\[
+ \frac{H_1(z)}{z}+\frac{\e}{z}\left[2H_1(z)-2H_{0,1}(z)-H_{1,1}(z)\right],
+ \qquad H_1(z)=-\log(1-z).
+\]
+The exact HPL path allows integer bases 0 through 4, at most ten pairs,
+$\sum |a-d|\le12$, internal order eight and the existing HPL operation
+budgets. The separate rational Laurent jets support internal order 32,
+Taylor degree 512 or numerical summation up to 100,000 terms and 500
+requested digits. Truncation in $z$ requires an explicit degree unless
+termination is established. Arbitrary distinct arguments are outside scope.
+
+\newpage
+\titleline{04 \quad BOUNDARY DATA}{Fixing eight constants from two Gamma quotients}
+Use Henn's rational matrices $A,B$ [2] with
+$df=\e(A\,d\log x+B\,d\log(1+x))f$. A word in $0,-1$ multiplies the
+corresponding ordered matrices from the left. The existing canonical solver
+prepends a letter at each order. The only required input is the vector
+$v(\e)$ of tangential constants at zero. In particular, the logarithms in
+$x^{\e A}v$ are retained while solving for these constants.
+
+Put $\Gamma_n=\Gamma(1+n\e)$ and
+$c=e^{2\gamma_E\e}\Gamma_{-1}^3\Gamma_2/\Gamma_{-3}$. Equation (10) gives
+$v_2=c$ and $v_4=-e^{2\gamma_E\e}\Gamma_1^2\Gamma_{-1}^4/\Gamma_{-2}^2$.
+For $k\ge2$ the coefficients of $\log v_2$ and $\log(-v_4)$ are
+\[
+ \frac{\zeta(k)}{k}\left(3+(-2)^k-3^k,\quad 4+2(-1)^k-2^{k+1}\right).
+\]
+The linear terms cancel. Logarithmic differentiation generates both series
+by convolution with their lower orders.
+
+\hd{Why one more imaginary order suffices}
+The planar integral has no $u$ cut. Continue from $x>0$ to $x=-y+i0$,
+$0<y<1$, so the origin tangent picks up $+i\pi$. In the binary HPL
+convention the letter matrices become $M_0=A$, $M_1=-B$. Set
+\[
+ C_k=\sum_{|w|=k}\operatorname{Reg}_{y=1} H_w(y)\,M_w,\qquad
+ P+i\pi\e Q=\Big(\sum_{k\ge0}\e^k C_k\Big)e^{i\pi\e A}.
+\]
+Here $P,Q$ are real. Shuffle regularization extracts the constant in
+$-\log(1-y)$. Near $y=1$ the leading factor is $(1-y)^{\e B}$.
+Absence of logarithms requires $BPv=BQv=0$. The other side conjugates
+this equation. The odd phase terms carry at least one factor $\e$,
+so $Q_n$ requires only $C_0,\ldots,C_n$.
+
+With $R$ the three independent rows 5--7 of $B$, the coefficient matrix
+for $v^{(n)}$ has rows $e_2^T,e_4^T,R,RA$ because $P_0=1$ and $Q_0=A$.
+It has rank eight. The last six entries of the right side are the two blocks
+$-\sum_{k=1}^n RP_k v^{(n-k)}$ and $-\sum_{k=1}^n RQ_k v^{(n-k)}$.
+At weight zero this gives
+\[
+ v^{(0)}=(1,1,-1/4,-1,9/4,0,4,-9/4)^T.
+\]
+The top master starts as $4-5\e\log x+\e^2(2\log^2 x-5\pi^2/2)$.
+The weight-eight constant contains $-144\zeta(5,3)$. These are checks
+on the solution. Only the two Gamma quotients enter the boundary algorithm.
+
+\hd{An independent differential check}
+For $\theta_x=x\partial_x$ the tests verify all eight rows and also
+\[
+ [(\theta_x+2\e)(\theta_x-1-\e)+x\theta_x^2]f_7
+ =\e(1+3\e)(3f_1+3f_2-4f_5-12f_6)-4\e^2 x f_4
+\]
+through weight four. Small-$x$ and inverse-$x$ logarithms through the finite
+term reproduce [3], Eqs.~(23) and (28), with $f_7=-\e^4 K_{\rm Smirnov}$.
+
+\newpage
+\titleline{05 \quad CROSS-CHECKS}{Independent calculations at finite regulator}
+The direct route uses $z=x/(1+x)$ and $w=1/(1+x)$. Both lie strictly
+inside the unit disk for $x>0$. Equation (18) combines three $\K(z)$,
+one $\Sr(w)$, two $\K(w)$ and the two Gauss solutions of (6). In the
+ancillary representation, the first term uses a transformed $\,{}_3F_2(-x)$,
+and one inner block has a removable unit pair. We use the printed blocks.
+The two constants $\tau_1,\tau_2$ use three $\,{}_3F_2(1)$ and one
+$\,{}_4F_3(1)$ with excesses $1,1,1+\e,1$, respectively. The series condition
+$\e>-1$ alone does not exclude parameter poles. Our numerical implementation
+requires rational $1/32\le x\le32$ and $10^{-30}\le|\e|\le1/4$ with
+10--80 requested digits. Gamma, digamma and ordinary hypergeometric
+functions are evaluated by mpmath.
+
+For $f_8$ we differentiate $f_7$ using $\theta_x\log z=w$,
+$\theta_x\log w=-z$ and the shifted upper parameter identity. In (9) the
+factor $1/(2\e)$ requires extra precision. In an expansion it requires
+one extra order of $f_7$. The matrix solver gives $f_8$ directly.
+
+\hd{What did the comparisons measure?}
+At $x=1/5,2/5,2/3$ and $S=1$, the independent reference uses 32 complex
+Cauchy nodes on $|\e|=1/200$ for (10). The upper sector uses the rotated
+ladder of [4], strict harmonic sums with 450 terms, and complex-step
+differentiation with step $10^{-32}$ on one additional coefficient for (9).
+At 80 working digits the 120 comparisons through weight four passed an
+absolute tolerance of $10^{-45}$. At $\e=\pm10^{-6}$ the difference between
+the direct result and the weight-four polynomial was below $5\,10^{-28}$
+for every component. This last check includes the truncation error.
+
+The AMFlow grid published with [1] uses $1/q^2$ and omits the exponential
+in the measure. Multiply its rows by $e^{2\gamma_E\e}$ and the factors
+\[
+ (-\e^2x,-\e^2,-\e^3,-\e^2,-\e^3 x,-\e^4(1+x),-\e^4 x,-\e^4).
+\]
+All 264 entries in range passed at relative tolerance $10^{-16}$.
+The largest observed discrepancy was $7.68\,10^{-22}$ after reading the
+reference at its declared 20-digit precision. The grid limits the meaningful
+precision. No new AMFlow integration was performed.
+
+\hd{A reproducible scalar integral}
+With $s=-1$ and $t=-2/5$, the propagator integral has coefficients
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+$\e^{-4}$ & $\e^{-3}$ & $\e^{-2}$ & $\e^{-1}$ & $\e^0$\\
+\midrule
+$10$ & $11.45363415$ & $-57.48708398$ & $-215.92990812$ & $-353.24105809$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The CLI prints exact JSON. The example also evaluates the closed form.
+\begin{verbatim}
+uv run hypra double-box 7 --x 2/5 --scale 1 --through 0
+uv run python examples/double_box.py
+\end{verbatim}
+
+\newpage
+\titleline{06 \quad HIGH WEIGHT AND REPRODUCIBILITY}{What the five-loop regression establishes}
+Salvatori [4] uses $S,T>0$ for the two channels. The orientation of
+\code{lower_loop/B2.m} is reversed relative to [1]. With $T=-s$ and
+$S=xT$ in that file, $B_2(S,T)=xT^3 I_{\boldsymbol n_7}$. Substituting
+$\log S=\log T+H_0(x)$ and shuffling products gives exact agreement for
+all nine powers $-4$ through $+4$, including the scale dependence.
+
+At loop order $\ell$, $I(rS,rT)=r^{-\ell\e}I(S,T)$ gives
+$[I]_{p-1}=-(\partial_{\log S}+\partial_{\log T})[I]_p/\ell$.
+The ratio is fixed. Selected terms of \code{four_loop/a.m} and
+\code{five_loop/I1.m} test this identity at weights eight and seven.
+For example $40\log T/9$ multiplying $H_{-1,-1,-1,-1,-1,0,0}(T/S)$
+at weight eight gives $-10/9$ times that word one order below.
+
+In the amplitude files the trailing zeros have already been shuffled into
+scale logarithms. Take the tangential constant at $S/T=0$, $T=1$.
+This projection respects multiplication since shuffling nonempty words
+cannot produce the empty word. For $M=1+\sum a^\ell M_\ell$ and
+$\log M=\sum a^\ell L_\ell$, differentiate in $a$ to obtain
+\[
+ L_n=M_n-\sum_{k=1}^{n-1}(k/n)L_k M_{n-k},\quad
+ -50[L_5]_{-2}=\frac{14192}{175}\zeta_2^4+8\zeta_2\zeta_3^2+40\zeta_3\zeta_5.
+\]
+Deeper poles and $\zeta(5,3)$ cancel in the projection. This extracts
+the published cusp from supplied amplitude coefficients. The five-loop
+integrations and full angular cancellation are outside this test. The
+massive geometries in [6] need additional kernels beyond the HPL alphabet.
+
+\hd{Local run}
+Python 3.15.2, SymPy 1.14.0, mpmath 1.3.0, macOS arm64.
+Timings are observations with concurrent checks.
+\begin{center}\small
+\begin{tabular}{lr}
+\toprule
+Operation & Seconds\\\midrule
+Canonical vector through 4, then through 8 with cached lower orders & 0.09,\ 3.11\\
+Python example with finite regulator & 6.66\\
+Exact $B_2$ archive comparison / AMFlow comparison & 6.13,\ 22.30\\
+45 focused tests including eight existing CLI tests & 32.54\\
+1,722 existing tests, excluding 32 optional backend cases & 583.30\\
+Strict documentation build and offline check / source and wheel build & 4.51,\ 0.96\\
+\bottomrule
+\end{tabular}
+\end{center}
+Run \code{uv run pytest -q --no-cov -m 'not real_backend'}, then
+\code{make docs} and \code{make build}. See \code{docs/upstream-source.md}
+for hashes, licensing and the two optional data checks. Inputs were read as
+data only. Ruff, Pyright, the GiNaC test and an isolated wheel run passed.
+The licensed Wolfram comparison was excluded.
+
+\small
+\textbf{Sources.}
+[1] P.~Bargie\l a, \refar{2612.37797}, Sec.~II, and
+\href{https://github.com/Piotr-Bargiela/ClosedLoop}{ClosedLoop}.
+[2] J.~Henn, \refar{1304.1806}.
+[3] V.~Smirnov, \refar{hep-ph/9905323}.
+[4] G.~Salvatori, \refar{2612.47112}, adapted coefficient projections from
+\code{PlanarN4SYM.zip} (\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}).
+[5] Y.~Xu, \refar{2612.45428}.
+[6] I.~Bree, D.~Melnichenko and S.~Weinzierl, \refar{2612.37484}.
+\end{document}

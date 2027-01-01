@@ -72,6 +72,7 @@ nav:
       - Port audit: port-audit.md
   - Mathematical Background:
       - Epsilon Expansions: latex-and-docs.md
+      - Massless planar double box: double-box.md
       - Mathematical derivation: mathematics.md
       - Integer parameter reductions: integer-port.md
       - Half-integer systems: half-system.md

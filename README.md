@@ -12,6 +12,14 @@ exact arithmetic and runs without Mathematica.
 
 ## What works now
 
+- Compute [all eight massless planar double-box masters](docs/double-box.md)
+  through canonical weight eight. Run `uv run hypra double-box 7 --x 2/5`
+  for the scalar integral through its finite term. The
+  [Python example](examples/double_box.py) checks the Laurent expansion
+  against a direct finite-regulator evaluation.
+- Expand coincident Kampé de Fériet and Srivastava sums in HPLs with
+  `expand_nested_hpl`, or use exact terminating sums and bounded numerical
+  series. The [report](docs/double-box.pdf) derives the recurrences.
 - At the Gauss boundary `z = -1`, `expand_epsilon` reduces positive-integer
   Dirichlet eta constants to exact logarithms or zeta values.
 - `expand_endpoint_distribution` expands polynomial-weighted threshold

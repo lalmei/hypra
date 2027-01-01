@@ -266,3 +266,26 @@ hypergeometric_log_moment(0, 0, 0, 0, 1, z)    # -HPL((1,), z)/z
 ::: hypra.hypexp_integrals.beta_log_moment
 
 ::: hypra.hypexp_integrals.hypergeometric_log_moment
+
+## Double box and coincident hypergeometric sums
+
+See the [double-box guide](double-box.md) for the integral normalization
+and the two independent evaluation methods.
+
+::: hypra.double_box.double_box
+
+::: hypra.double_box.double_box_integral
+
+::: hypra.double_box_numeric.evaluate_double_box
+
+::: hypra.native.nested.kampe_de_feriet
+
+::: hypra.native.nested.srivastava
+
+::: hypra.native.nested.NestedHypergeometric
+    options:
+      members: [taylor, terminating, expand, evaluate, laurent]
+
+::: hypra.native.nested.NestedNumericResult
+
+::: hypra.native.nested_hpl.expand_nested_hpl

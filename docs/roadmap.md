@@ -2,6 +2,11 @@
 
 ## Implemented building blocks
 
+- [Massless planar double box](double-box.md) through weight eight and
+  bounded coincident Kampé de Fériet and Srivastava kernels.
+  General multivariate arguments and the genus-two, K3 and elliptic
+  geometries of [Bree, Melnichenko and Weinzierl](https://arxiv.org/abs/2612.37484)
+  remain outside this HPL solver.
 - Integer `pF(p-1)` canonical nested sums and contiguous reductions, including
   moving negative-upper reindexing and singular-lower pole budgeting.
 - Matched-half colored nested sums and integer-offset reductions.

@@ -167,3 +167,50 @@ at-i values and real-cut boundaries. Mock protocol tests remain separate.
 - D. Maître, *Extension of HPL to complex arguments*, Comput. Phys. Commun. 183
   (2012) 846–853, [hep-ph/0703052](https://arxiv.org/abs/hep-ph/0703052),
   [DOI 10.1016/j.cpc.2011.11.015](https://doi.org/10.1016/j.cpc.2011.11.015).
+
+## Multiloop benchmarks
+
+The [double-box report](double-box.pdf) derives the algorithm. The package
+contains independent Python implementations and no downloaded scripts.
+Reference calculations stay outside the runtime modules.
+
+- P. Bargieła, [arXiv:2612.37797v1](https://arxiv.org/abs/2612.37797v1),
+  Eqs. (1)–(18). We inspected `anc/anc.wl` as text, SHA-256
+  `97032b17090187fe80426fe597629c1c5aa2eccaf18bfbfae0dece1cac6a4290`.
+  The parameter tuples in `double_box_numeric.py` reconstruct the printed
+  Euclidean representation. They omit a cancellable inner unit pair and
+  use the first K instead of the ancillary transformed univariate function.
+  Henn's [canonical equations](https://arxiv.org/abs/1304.1806v2) supply
+  the two residue matrices. The two leading-power limits use Smirnov
+  [Eqs. (23) and (28)](https://arxiv.org/abs/hep-ph/9905323).
+- The optional AMFlow comparison reads the decimal data in P. Bargieła's
+  [ClosedLoop companion](https://github.com/Piotr-Bargiela/ClosedLoop/blob/main/doubleBox.wl)
+  (MIT, blob `1b1395cff63797f4fcee27c4a843048f30d8edf4`, SHA-256
+  `309f7e57efdf1c4c669e20eed0c210897365fbbb4887d17463e4bfab8ba09165`).
+  The checker compares the 33 supported points of the 121-point grid.
+  The AMFlow data use positive propagator squares and omit the exponential
+  of Euler's constant. The conversion is explicit in `scripts/check_amflow.py`.
+- G. Salvatori, [arXiv:2612.47112v1](https://arxiv.org/abs/2612.47112v1),
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+  `PlanarN4SYM.zip` has SHA-256
+  `ce116e2c170e6c271ee3f67ebb7360f4fc6faf0728ff20788fd591089f9b4d4f`.
+  The adapted data in `tests/fixtures/salvatori.json` give constant
+  projections in a zeta basis from `amplitudes/M1.m` through `M5.m`.
+  `tests/unit/test_salvatori.py` selects scale, HPL and MZV terms from
+  `four_loop/a.m` and `five_loop/I1.m` and compares with `gammaK5.m`.
+  `tests/unit/test_double_box_reference.py` regroups selected `lower_loop/B2.m`
+  coefficients at unit scale. The whole-file checker pins that member's
+  length and SHA-256 before reading it with a restricted arithmetic grammar.
+
+Run the optional checks from the repository root with local copies of the
+referenced files. Both reject changed inputs. Neither runs upstream programs.
+
+```sh
+uv run python scripts/check_double_box.py /path/to/PlanarN4SYM.zip
+uv run python scripts/check_amflow.py /path/to/doubleBox.wl
+```
+
+Xu's [local cancellation analysis](https://arxiv.org/abs/2612.45428)
+motivates the evanescent-term regression. The massive families studied by
+[Bree, Melnichenko and Weinzierl](https://arxiv.org/abs/2612.37484) require
+additional geometry and are outside this implementation.
